@@ -131,9 +131,11 @@ jobs:
             echo "matrix build did not fully succeed: ${{ needs.build.result }}"
             exit 1
           fi
+          # "abandoned" is what a job that never got a runner reports here; the
+          # API and the website show the same job as "cancelled".
           case "${{ needs.macos.result }}" in
             success) ;;
-            cancelled) echo "::warning::macOS was not tested: no runner" ;;
+            abandoned|cancelled) echo "::warning::macOS was not tested: no runner" ;;
             *) echo "macOS build did not succeed: ${{ needs.macos.result }}"; exit 1 ;;
           esac
           if [ "${{ needs.lua.result }}" != "success" ]; then
