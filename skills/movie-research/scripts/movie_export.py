@@ -669,7 +669,7 @@ def assign_place_ids(labels):
 
 def requirement_list(text):
     """A requirements field as a list: "none" -> [], empty -> None (unknown),
-    "Monkey, key" -> ["Monkey", "key"]. Returns: list or None. Requires: nothing."""
+    "Climb, key" -> ["Climb", "key"]. Returns: list or None. Requires: nothing."""
     text = (text or "").strip()
     if not text:
         return None

@@ -48,8 +48,8 @@ return function(bs)
     check("escaped bytes combine with wildcards", r.count == 1 and r.matches[1].address == 1)
 
     -- Text mode.
-    r = bs.search("....SHANTAE....SHANTAE", 0x134, { mode = "text", text = "SHANTAE" })
-    check("text finds exact ASCII", r.count == 2 and addrs(r) == "138,143", addrs(r))
+    r = bs.search("....DRAGON....DRAGON", 0x134, { mode = "text", text = "DRAGON" })
+    check("text finds exact ASCII", r.count == 2 and addrs(r) == "138,142", addrs(r))
     raises("text mode needs text", "text required", function() bs.search("x", 0, { mode = "text" }) end)
 
     -- Relative search: encode text with a custom table where 'A' = 0x80.

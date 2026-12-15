@@ -10,7 +10,7 @@ Other reverse-engineering tools are expected to run alongside it, such as Ghidra
 - **Least privilege.** Anything that runs code or touches the system follows the rules in [lua/sandbox.lua](../lua/sandbox.lua) and [src/launcher.ts](../src/launcher.ts).
 - **Big data stays inside BizHawk.** Searching 32 KB of RAM by sending it through an agent's context costs time and tokens. The bridge should keep snapshots and do comparisons in BizHawk, then return counts and short candidate lists.
 - **Stock BizHawk only.** Everything must work on an unmodified BizHawk release. A fork would tie every user to one niche build.
-- **Game research lives in its own project.** For example, Shantae analysis happens in the Shando project, not here. In this repo, games are only test targets for the tools.
+- **Game research lives in its own project.** Analysis of a game happens in that game's repo, not here. In this repo, games are only test targets for the tools.
 
 ## What upstream already gives us
 

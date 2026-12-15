@@ -65,4 +65,4 @@ standardizes outputs.
 - Reword the LCDC case: likely OBJ disabled at vblank start, not "mid-frame".
 - Rerun all 4 tests as iteration 2 against iteration 1; then description
   optimization, user-level install (junction to the repo), and notes to
-  Shando/shantex.
+  the game projects.

@@ -337,7 +337,7 @@ export const TOOLS: Tool[] = [
     name: "bizhawk_search_bytes",
     description:
       "PURPOSE: Find where a byte sequence, a piece of text, or text in an UNKNOWN encoding occurs in memory, like the search in BizHawk's Hex Editor plus the ROM-hacking 'relative search'. " +
-      "USAGE: mode 'hex' finds exact bytes with ?? wildcards, e.g. pattern \"CD 40 05\" (an SM83 call $0540) or a header/magic number. mode 'text' finds the exact ASCII/UTF-8 bytes of `text`, e.g. a cartridge header title. mode 'relative' finds text whose encoding you don't know: give a word you can see in-game (`text`: \"SHANTAE\"), and it matches byte runs whose differences equal the letters' differences, reporting the inferred mapping (e.g. 'A = 0x8B'), which is the start of a text table. Use one case and a word of 5+ letters; spaces and punctuation are wildcards. Search the ROM domain for stored text, or VRAM/tile maps while text is on screen. Pass `snapshot` to search a stored snapshot (from bizhawk_snapshot_memory) instead of live memory. To find a single known VALUE use bizhawk_search_memory; for values you don't know use the snapshot tools. " +
+      "USAGE: mode 'hex' finds exact bytes with ?? wildcards, e.g. pattern \"CD 40 05\" (an SM83 call $0540) or a header/magic number. mode 'text' finds the exact ASCII/UTF-8 bytes of `text`, e.g. a cartridge header title. mode 'relative' finds text whose encoding you don't know: give a word you can see in-game (`text`: \"DRAGON\"), and it matches byte runs whose differences equal the letters' differences, reporting the inferred mapping (e.g. 'A = 0x8B'), which is the start of a text table. Use one case and a word of 5+ letters; spaces and punctuation are wildcards. Search the ROM domain for stored text, or VRAM/tile maps while text is on screen. Pass `snapshot` to search a stored snapshot (from bizhawk_snapshot_memory) instead of live memory. To find a single known VALUE use bizhawk_search_memory; for values you don't know use the snapshot tools. " +
       "BEHAVIOR: No side effects — pure read. Runs inside one bridge tick, so large regions briefly stall the emulator (live searches share the 16 MiB snapshot cap; relative search over a full 4 MiB ROM takes about a second). Matches may overlap. Lists at most max_results; `count` is always the true total. Returns an error for a malformed hex pattern, a pattern starting with ??, a relative search with fewer than 3 letters/digits, an unknown snapshot, or a range past the end of the domain. " +
       "RETURNS: A summary line (matches, bytes searched), then one line per match: address, the bytes there, and for relative search the inferred character mapping.",
     inputSchema: {
@@ -346,7 +346,7 @@ export const TOOLS: Tool[] = [
       properties: {
         mode:        { type: "string", enum: ["hex", "text", "relative"], description: "hex: `pattern` bytes with ?? wildcards. text: exact bytes of `text`. relative: `text` in an unknown encoding." },
         pattern:     { type: "string", description: "For mode hex: bytes as two hex digits each, spaces optional, ?? for any byte, e.g. \"CD 40 05\" or \"3E ?? E0 FF\"." },
-        text:        { type: "string", minLength: 1, description: "For mode text: the exact string. For mode relative: a word seen in-game, in one case (e.g. \"SHANTAE\" or \"shantae\")." },
+        text:        { type: "string", minLength: 1, description: "For mode text: the exact string. For mode relative: a word seen in-game, in one case (e.g. \"DRAGON\" or \"dragon\")." },
         domain:      { type: "string", description: DOMAIN_PARAM_DESC },
         start:       { type: "integer", minimum: 0, default: 0, description: "First byte offset to search (live memory only)." },
         length:      { type: "integer", minimum: 1, description: "Bytes to search (live memory only). Omit to search to the end of the domain." },
@@ -368,7 +368,7 @@ export const TOOLS: Tool[] = [
       type: "object",
       required: ["file"],
       properties: {
-        file:      { type: "string", minLength: 1, description: "File name relative to the dump folder, e.g. \"shantae/f1500_vram.bin\". Must end in .bin/.raw/.dat (or have no extension)." },
+        file:      { type: "string", minLength: 1, description: "File name relative to the dump folder, e.g. \"mygame/f1500_vram.bin\". Must end in .bin/.raw/.dat (or have no extension)." },
         domain:    { type: "string", description: DOMAIN_PARAM_DESC },
         start:     { type: "integer", minimum: 0, default: 0, description: "First byte offset (live memory only)." },
         length:    { type: "integer", minimum: 1, description: "Bytes to write (live memory only). Omit to dump from `start` to the end of the domain." },

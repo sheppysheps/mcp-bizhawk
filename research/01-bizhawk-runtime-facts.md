@@ -53,7 +53,9 @@ what was run.
 
 - One bridge command per frame (~16 ms at 60 fps). `frame_advance` over ~600 frames exceeds the 10 s call timeout.
 - `emu.frameadvance()` blocks while paused; the bridge uses `emu.yield()` then (fixed upstream-of-fork in `fix/pause`).
-- Registers dumped at the end of a frame (LY = 144, vblank) may not be what was used while the screen was drawn: Shantae's title screen had LCDC = `0xE5` (sprites off) at frame end with 34 sprites visible.
-- Gambatte memory callbacks: read/write/exec all fire; **the written value is reported as 0** (take the value from register A). Registers include `ROMX BANK`, `WRAM BANK`, `SRAM BANK`, `VRAM BANK`. (From the Shando session's notes.)
+- Registers dumped at the end of a frame (LY = 144, vblank) may not be what was used while the screen was drawn: one title screen had LCDC = `0xE5` (sprites off) at frame end with 34 sprites visible.
+- Gambatte memory callbacks: read/write/exec all fire; **the written value is reported as 0** (take the value from register A). Registers include `ROMX BANK`, `WRAM BANK`, `SRAM BANK`, `VRAM BANK`. (From a game project's live sessions; `ROMX BANK` confirmed 2026-12-14 with a synthetic MBC1 ROM: a store run from bank 5 reported bank 5.)
+- **`savestate.load` returns `false` instead of raising** for a missing file, a folder or a file that isn't a state, and leaves the emulator as it was; `true` on success. The framecount is no test: reloading a state at its own frame doesn't change it. `savestate.save` returns `true` and creates missing folders. (2.11.1, 2026-12-14.)
+- Lua's `io.open` can't open a path with non-ASCII characters that BizHawk's own functions save to and load from, so don't use it to check for such files.
 - **A write callback's PC is the instruction after the store**, not the store itself: a one-byte store at `X` is reported as `X+1`. Read the disassembly just before the reported PC to find the writer, and don't treat the reported address as a routine entry. (Confirmed 2026-10-27: a live write watch reported a PC one byte past a single-byte store that static disassembly found.)
 - `client.screenshot()` of a GBC game is exactly **160x144**, RGB, in BizHawk's displayed colors (after any GBC color correction).

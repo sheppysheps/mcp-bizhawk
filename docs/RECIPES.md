@@ -256,7 +256,7 @@ Anything that changes on its own, like timers and animation counters, ends up th
 8. repeat until a few candidates remain, then confirm with bizhawk_write8 and a screenshot
 ```
 
-On Shantae (GBC), snapshotting WRAM, advancing 1 frame and keeping what `increased`, then advancing 10 frames and keeping what `changed_by` 10, narrowed 32,768 addresses to 3 frame counters in two comparisons.
+On a Game Boy Color game, snapshotting WRAM, advancing 1 frame and keeping what `increased`, then advancing 10 frames and keeping what `changed_by` 10, narrowed 32,768 addresses to 3 frame counters in two comparisons.
 
 Use `width` (`u16`, `s16`, …) for values wider than a byte, `big_endian` on big-endian systems, and `bizhawk_delete_snapshots` when the 64 MiB store fills up.
 
@@ -271,11 +271,11 @@ Use `width` (`u16`, `s16`, …) for values wider than a byte, `big_endian` on bi
 **Relative search** is the standard ROM-hacking trick for text in an encoding you don't know yet. Pick a word you've seen on screen, ideally 5 letters or more, written in one case:
 
 ```
-bizhawk_search_bytes(mode="relative", text="SHANTAE", domain="ROM")
-→ 0xA05CA: 53 48 41 4E 54 41 45 29 3A 20 5B 31 …  (S = 0x53, A = 0x41)
+bizhawk_search_bytes(mode="relative", text="DRAGON", domain="ROM")
+→ 0x12340: 44 52 41 47 4F 4E 21 …  (D = 0x44, A = 0x41)
 ```
 
-The search ignores what value each letter is stored as. It matches byte runs whose *differences* equal the letters' differences (S→H is −11, H→A is −7, and so on), then reports the inferred mapping. `A = 0x41` means plain ASCII; something like `A = 0x80` means a custom table, so read the text with `0x80 = A, 0x81 = B, …` and fill in punctuation from what's around it. Spaces and punctuation in your word are wildcards, because games often encode them separately.
+The search ignores what value each letter is stored as. It matches byte runs whose *differences* equal the letters' differences (D→R is +14, R→A is −17, and so on), then reports the inferred mapping. `A = 0x41` means plain ASCII; something like `A = 0x80` means a custom table, so read the text with `0x80 = A, 0x81 = B, …` and fill in punctuation from what's around it. Spaces and punctuation in your word are wildcards, because games often encode them separately.
 
 **Hex patterns** find code idioms and data headers. `??` matches any byte:
 
@@ -286,7 +286,7 @@ bizhawk_search_bytes(mode="hex", pattern="3E ?? E0 FF", domain="ROM") # ld a,?? 
 
 **Text mode** finds exact ASCII or UTF-8, such as a cartridge header title. To search what was on screen at a particular moment, snapshot VRAM or a tile map with `bizhawk_snapshot_memory`, then pass `snapshot="name"` to search that copy.
 
-On Shantae (GBC), relative search over the whole 4 MiB ROM takes about 0.7 s and shows its dialogue is plain ASCII with bracketed control codes. Hex and text searches take about 0.1 s.
+Relative search over a whole 4 MiB Game Boy Color ROM takes about 0.7 s. Hex and text searches take about 0.1 s.
 
 ---
 

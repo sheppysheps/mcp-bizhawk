@@ -54,7 +54,7 @@ export function dumpDir(env: NodeJS.ProcessEnv = process.env): string {
  * @requires node:path, node:fs (existence check only).
  */
 export function resolveDumpPath(dir: string, file: string, overwrite = false): string {
-  if (typeof file !== "string" || file.trim() === "") throw new Error("file required (a name like \"shantae/vram.bin\")");
+  if (typeof file !== "string" || file.trim() === "") throw new Error("file required (a name like \"mygame/vram.bin\")");
   if (path.isAbsolute(file) || /^[a-zA-Z]:/.test(file) || file.startsWith("\\\\")) {
     throw new Error(`file must be a name relative to the dump folder, not an absolute path (got ${file})`);
   }

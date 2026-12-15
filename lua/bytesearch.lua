@@ -9,7 +9,7 @@
 --   text      exact bytes of a string (ASCII / UTF-8), e.g. a header title.
 --   relative  the classic ROM-hacking "relative search" for text in an
 --             unknown encoding: find runs whose byte DIFFERENCES match the
---             letters' differences ("SHANTAE": S→H is −11, H→A is −7, ...),
+--             letters' differences ("DRAGON": D→R is +14, R→A is −17, ...),
 --             whatever value each letter is stored as. Each match reports
 --             the inferred mapping (e.g. A = 0x8B), the start of a text table.
 --

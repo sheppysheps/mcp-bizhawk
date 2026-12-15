@@ -57,7 +57,7 @@ An MCP stdio client launches real EmuHawk on a spare port and runs every tool ro
 
 The fixture ROM can be redistributed, so Layer 3 could later run in CI on Linux (BizHawk via Mono under `xvfb`). That's optional, and only worth it if it proves stable.
 
-Shantae and other commercial ROMs stay manual, real-world spot checks.
+Commercial ROMs stay manual, real-world spot checks.
 
 ## Layer 4: Capability evals (agent-level, before releases)
 

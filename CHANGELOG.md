@@ -213,6 +213,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependabot updates are no longer auto-merged; each one is reviewed and
+  applied by hand.
+- Examples in tool descriptions, docs and tests use made-up names instead of
+  a real game's.
 - **`movie_export catalog`: a "glitch" label is a visit, not a door.** The
   player really arrived (a clip through a wall, a corrupted warp), so the
   place and its visit stay and the next move starts from it, but no

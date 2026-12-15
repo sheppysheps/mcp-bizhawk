@@ -18,7 +18,7 @@ test("dumpDir requires an absolute BIZHAWK_DUMP_DIR", () => {
 
 test("names resolve inside the folder, with .bin added when there's no extension", () => {
   assert.equal(resolveDumpPath(dir, "vram"), path.join(dir, "vram.bin"));
-  assert.equal(resolveDumpPath(dir, "shantae/f1500_oam.raw"), path.join(dir, "shantae", "f1500_oam.raw"));
+  assert.equal(resolveDumpPath(dir, "mygame/f1500_oam.raw"), path.join(dir, "mygame", "f1500_oam.raw"));
   assert.equal(resolveDumpPath(dir, "a/../b.dat"), path.join(dir, "b.dat"), "harmless .. that stays inside is fine");
 });
 

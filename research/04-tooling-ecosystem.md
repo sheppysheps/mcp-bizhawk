@@ -15,10 +15,10 @@ what each can and can't do for Game Boy research. All verified 2026-10-18/19.
   The port is a local patch (332/335 GhidraBoy tests pass; the 3 failures are
   textual decompiler differences with the same results). It installs like any
   extension (File → Install Extensions).
-- Headless check: `analyzeHeadless.bat <proj> <name> -import shantae.gbc -noanalysis -deleteProject`
+- Headless check: `analyzeHeadless.bat <proj> <name> -import game.gbc -noanalysis -deleteProject`
   → "Game Boy" loader, `SM83:LE:16:default`, ~18 s, 271 memory blocks (256 ROM banks + hardware).
 - Gotcha: `!` and brackets in ROM filenames break `analyzeHeadless.bat`.
-- Auto-analysis of Shantae found **only 4 functions**: calls go through a
+- Auto-analysis of the test game found **only 4 functions**: calls go through a
   far-call trampoline with inline arguments, which Ghidra can't follow alone
   (see 05).
 

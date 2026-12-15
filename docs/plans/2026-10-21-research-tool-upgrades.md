@@ -1,6 +1,6 @@
 # Plan: research tool upgrades (2026-10-21)
 
-Status: **in progress** (reviewed 2026-10-22: start with group A, one item at a time, the items that help the game repos most first). Built and on `main`: A1, A1b, A1c, A1d, A3, A3b (`feat/movie-tools-2` merged in `0ce8429`, A3b in `8dbc21b`). Checkpoints are verified on BizHawk 1.11.7: a pass started from one matched the full replay in inputs, lag and every snapshot. Also built: A6 (`events`), A9 (labeling station and `catalog`, merged in `c0b5ad1`), `movie_export video`, and section C's `catalog/1` writer, schemas and `draft-1` converter (dashboard ADR 0003). Next: items on the labeling page, A10 (grid map register, tested on one labyrinth), then A2 and A5; the findings exporters (Ghidra labels, `BB:AAAA`) once findings exist.
+Status: **in progress** (reviewed 2026-10-22: start with group A, one item at a time, the items that help the game repos most first). Built and on `main`: A1, A1b, A1c, A1d, A3, A3b (`feat/movie-tools-2` merged in `0ce8429`, A3b in `8dbc21b`). Checkpoints are verified on BizHawk 1.11.7: a pass started from one matched the full replay in inputs, lag and every snapshot. Also built: A6 (`events`), A9 (labeling station and `catalog`, merged in `c0b5ad1`), `movie_export video`, and section C's `catalog/1` writer, schemas and `draft-1` converter (dashboard ADR 0003). Shipped since: items on the labeling page, A10 (grid map register, `8d97034`) and section C's findings exporters (`bfe6c3e`, merged in `dde4efe`). Next: A2 and A5, then B1, B2 and B5 (status checked 2026-12-14).
 
 The first movie captures (a 284,015-frame Game Boy Color TAS recorded four times on BizHawk 1.11.7) showed what game research needs next: room and door pointers are found by ranking bytes against lag bursts, a "teleport" was found as a block copy, and the writer PCs of watched bytes pointed straight at the routines involved. This plan turns those one-off analysis scripts into tools, and adds the live-emulator capabilities a randomizer project needs. Everything stays game-agnostic: addresses, domains and thresholds come from the user, never from the code.
 
@@ -96,8 +96,8 @@ Planned randomizer features from the game side, and which items serve them:
 ## Suggested order
 
 1. ~~**A1 `exec_watch`**, then a recorder pass on a known copy routine~~ (done, with A1b-A1d, A3 and A3b).
-2. **A9**, then **A2, A5** (offline `movie_export` commands; pure Python with unit tests).
-3. **C** (agree the format; small).
+2. ~~**A9**, **A10**~~ (done), then **A2, A5** (offline `movie_export` commands; pure Python with unit tests).
+3. ~~**C**~~ (done: formats in dashboard ADR 0003, catalog writer and exporters shipped).
 4. **B1, B2, B5** (small bridge changes), then **B3, B4, B6**.
 5. **B8** test harness.
 6. **B7** coverage map (research the callback cost first).

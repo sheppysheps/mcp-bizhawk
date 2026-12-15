@@ -353,7 +353,7 @@ class Export(unittest.TestCase):
         rows = [{"frame": 100, "lag": 8, "guess": "load", "changes": [{"source": "room", "new": 0x10, "width": 1, "pcs": ["0x5E3F"]}]},
                 {"frame": 200, "lag": 0, "guess": "instant", "changes": [{"source": "room", "new": 0x20, "width": 1, "pcs": ["0x5E3F"]}]},
                 {"frame": 300, "lag": 0, "guess": "instant", "changes": [{"source": "room", "new": 0x10, "width": 1, "pcs": ["0x5E3F"]}]}]
-        labels = {"events": {"100": {"kind": "door", "arrival": "DF1: Lobby", "requires": "Bolo"},
+        labels = {"events": {"100": {"kind": "door", "arrival": "DF1: Lobby", "requires": "Rope"},
                              "200": {"kind": "edge scroll", "arrival": "DF2: Hall", "requires": "none"},
                              "250": {"kind": "not a transition", "arrival": "DF2: Hall"},
                              "300": {"kind": "edge scroll", "arrival": "DF3: Lake", "requires": "none"}}}
@@ -376,7 +376,7 @@ class Export(unittest.TestCase):
         self.assertEqual(moves[0]["evidence"][0]["writers"], [{"pc": "0x5E3F", "bank": None}])
         self.assertIn("does not report the ROM bank", moves[0]["evidence"][0]["note"])
         self.assertEqual(out["items"]["pickups"], [])
-        self.assertEqual(movie_export.region_of("L2: Monkey Claw Cave"), "L")
+        self.assertEqual(movie_export.region_of("L2: Crystal Cave"), "L")
         self.assertEqual(movie_export.region_of("Swamp"), "Swamp")
         self.validate(out)
 
@@ -438,7 +438,7 @@ class Export(unittest.TestCase):
         labels["events"]["10"]["arrival"] = "Big Town"
         self.assertEqual(movie_export.assign_place_ids(labels), 0)
         self.assertEqual(labels["place_ids"]["Big Town"], "town")
-        self.assertEqual(movie_export.requirement_list("Monkey, key"), ["Monkey", "key"])
+        self.assertEqual(movie_export.requirement_list("Climb, key"), ["Climb", "key"])
         self.assertEqual(movie_export.requirement_list(" none "), [])
         self.assertIsNone(movie_export.requirement_list(""))
 
