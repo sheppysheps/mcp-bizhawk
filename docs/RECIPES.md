@@ -175,11 +175,11 @@ EmuHawk.exe --socket_ip=127.0.0.1 --socket_port=8766 --lua=lua/bridge.lua your-r
 
 The script then loads any embedded starting state from the .bk2, plays back every frame's input, and exits. After it exits, your next Claude Code session will respawn `mcp-bizhawk` and tools come back.
 
-### Critical caveat: core mismatch silently breaks state restore
+### Critical caveat: a core mismatch breaks state restore
 
-The .bk2 header records the exact BizHawk core that authored the movie (e.g. `Core BSNESv115+`). If your live BizHawk session is running a different core (e.g. `BSNES` not `BSNESv115+`, or `Snes9x`), `savestate.load` will silently reject the embedded state. The replay still runs but every input lands on whatever state BizHawk happens to be in — usually the title screen — producing no visible motion.
+The .bk2 header records the exact BizHawk core that authored the movie (e.g. `Core BSNESv115+`). If your live BizHawk session is running a different core (e.g. `BSNES` not `BSNESv115+`, or `Snes9x`), BizHawk rejects the embedded state. The bridge reports that as an error, and the replay aborts rather than play its inputs against whatever state BizHawk happens to be in.
 
-The replay tool now verifies the post-load framecount and ROM name to surface the mismatch loudly, but you should also pre-check by reading the .bk2 header (unzip + `Header.txt`) and matching BizHawk's **Config → Cores → SNES** to it before recording or replaying.
+The replay tool also prints the post-load framecount and ROM name. You can pre-check by reading the .bk2 header (unzip + `Header.txt`) and matching BizHawk's **Config → Cores → SNES** to it before recording or replaying.
 
 ### Override the starting state
 
@@ -219,7 +219,7 @@ Loading starting state from ...QuickSave1.State...
 === done. 1242 frames in 103.5s (avg 12.0 fps wall-clock) ===
 ```
 
-If you see `post-load framecount: 0` or some value far from where you'd expect, the savestate didn't apply — fix the core mismatch and rerun.
+If you see `load_state FAILED` instead, the savestate didn't apply: fix the core mismatch and rerun.
 
 ---
 

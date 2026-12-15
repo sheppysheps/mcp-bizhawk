@@ -6,6 +6,7 @@ package.path = "lua/?.lua;lua/legacy/?.lua;test/lua/?.lua;" .. package.path
 local results = require("sandbox_spec")(require("sandbox"), require("json"))
 for _, r in ipairs(require("snapshot_spec")(require("snapshot"))) do results[#results + 1] = r end
 for _, r in ipairs(require("bytesearch_spec")(require("bytesearch"))) do results[#results + 1] = r end
+for _, r in ipairs(require("statefile_spec")(require("statefile"))) do results[#results + 1] = r end
 for _, r in ipairs(require("movie_recorder_spec")(require("movie_recorder"))) do results[#results + 1] = r end
 
 local failed = 0

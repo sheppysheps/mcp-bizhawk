@@ -781,13 +781,13 @@ export const TOOLS: Tool[] = [
     description:
       "PURPOSE: Save the entire emulator state (RAM, CPU/PPU/APU registers, mapper state, sound chip state, timing) to a file at the given path. " +
       "USAGE: Use as a rollback point before risky writes, to bookmark interesting game states, or to share repro states. The companion bizhawk_load_state can perfectly restore from this file. BizHawk's savestate API is path-based (NOT slot-based like mGBA's). " +
-      "BEHAVIOR: DESTRUCTIVE TO TARGET FILE: overwrites the file at `path` if it exists, with no prompt or backup. The state file is bound to the EXACT ROM and BizHawk core version that produced it — loading it on a different ROM or core version usually crashes the core. Returns an error if the parent directory doesn't exist, the path isn't writable, or the core doesn't expose savestate.save. " +
+      "BEHAVIOR: DESTRUCTIVE TO TARGET FILE: overwrites the file at `path` if it exists, with no prompt or backup. The state file is bound to the EXACT ROM and BizHawk core version that produced it — loading it on a different ROM or core version usually crashes the core. Returns an error if BizHawk can't write the path or the core doesn't expose savestate.save. BizHawk creates missing parent directories. " +
       "RETURNS: Single line 'Saved state to PATH'.",
     inputSchema: {
       type: "object",
       required: ["path"],
       properties: {
-        path: { type: "string", description: "Absolute filesystem path to write the .State file to (extension is convention, not required). Parent directory must exist. File is overwritten without prompt if present." },
+        path: { type: "string", description: "Absolute filesystem path to write the .State file to (extension is convention, not required). File is overwritten without prompt if present." },
       },
       additionalProperties: false,
     },
@@ -797,8 +797,8 @@ export const TOOLS: Tool[] = [
     description:
       "PURPOSE: Restore the emulator from a previously saved .State file at the given path. " +
       "USAGE: Counterpart to bizhawk_save_state. Use to undo a sequence of writes/inputs (the snapshot/experiment/restore workflow), to jump to a bookmarked game state, or to start each tool-call sequence from a known baseline. To start fresh from console boot instead, use bizhawk_reset. " +
-      "BEHAVIOR: DESTRUCTIVE TO LIVE STATE: replaces ALL current emulator state (RAM, registers, mapper, audio, framecount) with the file's contents. Anything not previously snapshotted is lost. The state file MUST come from the same ROM and same BizHawk core version that produced it — loading an incompatible state typically crashes the core. Returns an error if the file doesn't exist, isn't a valid BizHawk state, or the core doesn't expose savestate.load. " +
-      "RETURNS: Single line 'Loaded state from PATH'.",
+      "BEHAVIOR: DESTRUCTIVE TO LIVE STATE: replaces ALL current emulator state (RAM, registers, mapper, audio, framecount) with the file's contents. Anything not previously snapshotted is lost. The state file MUST come from the same ROM and same BizHawk core version that produced it — loading an incompatible state typically crashes the core. Returns an error, with the emulator unchanged, if the file doesn't exist or BizHawk rejects it (not a savestate, or from another ROM, core or version), or if the core doesn't expose savestate.load. " +
+      "RETURNS: Single line 'Loaded state from PATH (framecount BEFORE -> AFTER)'. The two are equal when a state is reloaded at its own frame.",
     inputSchema: {
       type: "object",
       required: ["path"],
@@ -1342,8 +1342,9 @@ export function registerTools(server: Server, backend: Backend & { notice?(): st
         return ok(`Saved state to ${r.path}`);
       }
       case "bizhawk_load_state": {
-        const r = await backend.call<{ path: string }>("load_state", { path: p.path });
-        return ok(`Loaded state from ${r.path}`);
+        const r = await backend.call<{ path: string; framecount_before?: number; framecount?: number }>("load_state", { path: p.path });
+        const frames = r.framecount === undefined ? "" : ` (framecount ${r.framecount_before} -> ${r.framecount})`;
+        return ok(`Loaded state from ${r.path}${frames}`);
       }
 
       default:

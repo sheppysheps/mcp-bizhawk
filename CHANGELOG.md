@@ -237,6 +237,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`bizhawk_load_state` no longer reports success when nothing loaded.**
+  BizHawk answers `false` for a missing file or a state it rejects and keeps
+  running where it was; the bridge ignored that, so a caller could read stale
+  RAM as the requested state. It's now an error that says why, and a good
+  load reports the framecount before and after. `bizhawk_save_state` checks
+  its result the same way (`lua/statefile.lua`).
 - **A pause_on_hit breakpoint no longer wedges the bridge.** The breakpoint
   callback paused emulation mid-frame, so the next `emu.frameadvance()` in
   `frame_advance` or `play_input_sequence` waited forever and every later call

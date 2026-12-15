@@ -32,6 +32,8 @@ local json = require("json")
 local snapshot = require("snapshot")
 -- Byte-pattern, text and relative search (pure Lua, no system access).
 local bytesearch = require("bytesearch")
+-- Savestate save/load that notices failure (pure Lua, no system access).
+local statefile = require("statefile")
 -- lua/sandbox.lua (opt-in arbitrary Lua) is NOT loaded here: it's required
 -- lazily on the first eval_lua call, so ordinary sessions never load it.
 
@@ -820,17 +822,37 @@ local function cmd_screenshot(p)
     return path
 end
 
+--- Whether a file can be opened for reading.
+--- Opens and closes it without reading anything: it only words the error when
+--- BizHawk refuses a savestate.
+--- @return boolean (also false for some non-ASCII paths on Windows).
+--- @requires `io.open`; limited to the savestate path the caller asked for.
+local function file_exists(path)
+    local f = io.open(path, "rb")
+    if f then f:close() end
+    return f ~= nil
+end
+
+--- Save the emulator state to p.path.
+--- @return table { path }; errors if BizHawk couldn't write it.
+--- @requires BizHawk `savestate.save`.
 local function cmd_save_state(p)
     if not CAPS.savestate_save then error("savestate.save not available") end
     local path = assert(p.path, "path required (BizHawk savestates are file-based)")
-    savestate.save(path)
-    return { path = path }
+    return statefile.save(path, { save = savestate.save })
 end
+
+--- Restore the emulator state from p.path.
+--- @return table { path, framecount_before, framecount }; errors if the state wasn't loaded.
+--- @requires BizHawk `savestate.load`; `emu.framecount` for the frame counts.
 local function cmd_load_state(p)
     if not CAPS.savestate_load then error("savestate.load not available") end
     local path = assert(p.path, "path required")
-    savestate.load(path)
-    return { path = path }
+    return statefile.load(path, {
+        load       = savestate.load,
+        framecount = function() return CAPS.framecount and emu.framecount() or nil end,
+        exists     = file_exists,
+    })
 end
 
 -- ── Breakpoints ─────────────────────────────────────────────────────────────

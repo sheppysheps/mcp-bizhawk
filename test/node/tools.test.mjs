@@ -183,3 +183,15 @@ test("ping carries the stale-hub notice when the backend has one", async () => {
   const r = await handlers.get(CallToolRequestSchema)({ params: { name: "bizhawk_ping", arguments: {} } });
   assert.equal(r.content[0].text, "pong\nNote: the shared hub is running an older mcp-bizhawk build.");
 });
+
+test("load_state reports the framecount before and after", async () => {
+  const h = harness(undefined, { path: "a.State", framecount_before: 100, framecount: 40 });
+  const r = await h.call("bizhawk_load_state", { path: "a.State" });
+  assert.equal(r.content[0].text, "Loaded state from a.State (framecount 100 -> 40)");
+});
+
+test("load_state leaves the framecount out when the core has none", async () => {
+  const h = harness(undefined, { path: "a.State" });
+  const r = await h.call("bizhawk_load_state", { path: "a.State" });
+  assert.equal(r.content[0].text, "Loaded state from a.State");
+});
