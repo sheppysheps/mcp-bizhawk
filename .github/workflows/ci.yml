@@ -67,7 +67,9 @@ jobs:
         # Retries off: APT before 2.8.4ubuntu0.1 can install an unverified package
         # when it retries a download (CVE-2026-109518). Remove once the runner
         # image ships the fixed apt (check `apt --version` in a job log).
-        run: sudo apt-get -o Acquire::Retries=0 update && sudo apt-get -o Acquire::Retries=0 install -y lua5.4 lua5.1
+        run: |
+          apt --version
+          sudo apt-get -o Acquire::Retries=0 update && sudo apt-get -o Acquire::Retries=0 install -y lua5.4 lua5.1
 
       - name: Sandbox, consent gate and json.lua checks
         run: lua5.4 test/lua/run.lua
