@@ -17,7 +17,7 @@ relitigated later. Dates are 2026-10-18 / 19.
   BizHawk's C# frontend is MIT and can be *referenced* (credited), but GB cores
   like Gambatte are GPL and the repo as a whole is self-described as a
   licensing "minefield".
-- **Game research lives in its own project** (Shando for Shantae). This repo
+- **Game research lives in its own project** (a sibling repo). This repo
   uses games only as test targets.
 - **Least privilege** for anything that runs code or touches the system, with
   a comment justifying the access.
@@ -71,8 +71,13 @@ reads capped at 64 KiB. Writes are deliberately absent.
 
 ## Git workflow (maintainer decision)
 
-- No pull requests (two maintainers). `git pull` first; the daily security
-  workflow pushes lockfile refreshes to `main`.
+- No pull requests (two maintainers). `git pull` first. Upstream's daily
+  security workflow is disabled here since 2026-11-03 (it needs a token we
+  don't want).
+- Dependabot opens pull requests but nothing merges them automatically
+  (2026-12-14): a session reviews each one, applies it locally with the
+  checks, pushes and closes the request. Upstream's
+  `dependabot-auto-merge.yml` stays deleted when a sync touches it.
 - Rule: `main` always builds and works. Commit straight to `main` when done
   in one sitting; branch when work spans sessions, is experimental, changes
   the Node↔Lua protocol, or touches security. Merge with `--no-ff`, run CI on
