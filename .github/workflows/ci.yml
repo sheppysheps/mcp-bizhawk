@@ -11,24 +11,12 @@ jobs:
   build:
     name: build (node ${{ matrix.node }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    # The tests run in under a minute; a job still waiting after 15 has no runner.
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15]
+        os: [ubuntu-latest, windows-latest]
         node: [22, 24, 26]
-        # One macOS job instead of three: GitHub's macOS runners are scarce and
-        # jobs waited 7-15 minutes for a machine (one never got one and was
-        # cancelled), while the tests run in ~20 s. Node 22 and 26 stay covered
-        # on Linux and Windows; macOS keeps the LTS release for OS-specific
-        # behavior (paths, sockets, permissions). Pinned to macos-15 rather than
-        # macos-latest, whose queue often had no runner at all (2026-11-03).
-        exclude:
-          - os: macos-15
-            node: 22
-          - os: macos-15
-            node: 26
 
     steps:
       - uses: actions/checkout@v7
@@ -55,6 +43,40 @@ jobs:
           echo "build artifacts OK"
 
       - name: Unit tests (Node)
+        run: node --test test/node/*.test.mjs
+
+  # Its own job, so ci-ok can tell "no machine" from "broken". GitHub's macOS
+  # runners are scarce: of five attempts since the pin to macos-15, three were
+  # cancelled after 15 minutes without one. ci-ok accepts that (Sheppysheps,
+  # 2026-12-15) but not a failure. One Node version is enough here: macOS only
+  # covers OS-specific behavior (paths, sockets, permissions).
+  macos:
+    name: build (node 24 on macos-15)
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      # A job that runs out of time counts as cancelled, a step as failed. The
+      # limits on the steps (about 20 s in all) keep a hang from passing.
+      - uses: actions/checkout@v7
+        timeout-minutes: 2
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        timeout-minutes: 3
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        timeout-minutes: 3
+        run: npm ci --ignore-scripts
+
+      - name: Type-check & build
+        timeout-minutes: 2
+        run: npm run build
+
+      - name: Unit tests (Node)
+        timeout-minutes: 2
         run: node --test test/node/*.test.mjs
 
   lua:
@@ -99,7 +121,7 @@ jobs:
 
   ci-ok:
     name: ci-ok
-    needs: [build, lua, skills]
+    needs: [build, macos, lua, skills]
     runs-on: ubuntu-latest
     if: ${{ always() }}
     steps:
@@ -109,6 +131,11 @@ jobs:
             echo "matrix build did not fully succeed: ${{ needs.build.result }}"
             exit 1
           fi
+          case "${{ needs.macos.result }}" in
+            success) ;;
+            cancelled) echo "::warning::macOS was not tested: no runner" ;;
+            *) echo "macOS build did not succeed: ${{ needs.macos.result }}"; exit 1 ;;
+          esac
           if [ "${{ needs.lua.result }}" != "success" ]; then
             echo "lua tests did not succeed: ${{ needs.lua.result }}"
             exit 1
@@ -117,4 +144,4 @@ jobs:
             echo "skill tests did not succeed: ${{ needs.skills.result }}"
             exit 1
           fi
-          echo "all matrix builds and lua tests passed"
+          echo "all required jobs passed"
